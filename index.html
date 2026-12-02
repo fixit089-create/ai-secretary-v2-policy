@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Secretary v2 — Multi-Platform Video Content Studio &amp; TikTok Publisher</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .tab-active { color: #0f172a; border-bottom: 2px solid #0f172a; font-weight: 600; }
+    .tab-inactive { color: #64748b; border-bottom: 2px solid transparent; }
+    .tab-inactive:hover { color: #0f172a; }
+    .toggle-track { transition: background-color 0.2s ease; }
+    .toggle-thumb { transition: transform 0.2s ease; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div class="truncate">
+            <div class="text-sm font-bold tracking-tight text-slate-900 truncate">AI Secretary v2</div>
+            <div class="text-xs text-slate-500 truncate">Video Content Studio &amp; Publisher</div>
+          </div>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-6 h-16" aria-label="Primary Navigation">
+          <button type="button" data-nav="studio" class="nav-btn tab-active h-16 px-1 text-sm transition-colors">Studio &amp; Queue</button>
+          <button type="button" data-nav="publisher" class="nav-btn tab-inactive h-16 px-1 text-sm transition-colors">TikTok Publisher</button>
+          <button type="button" data-nav="accounts" class="nav-btn tab-inactive h-16 px-1 text-sm transition-colors">Connected Accounts</button>
+          <button type="button" data-nav="terms" class="nav-btn tab-inactive h-16 px-1 text-sm transition-colors">Terms of Service</button>
+          <button type="button" data-nav="privacy" class="nav-btn tab-inactive h-16 px-1 text-sm transition-colors">Privacy Policy</button>
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="headerAuthBtn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors">
+            <span id="headerAuthDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="headerAuthLabel">@creator_studio</span>
+          </button>
+          <button type="button" id="mobileMenuBtn" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Toggle navigation menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <div id="mobileMenu" class="hidden md:hidden pb-3 pt-1 border-t border-slate-100 space-y-1">
+        <button type="button" data-nav="studio" class="mobile-nav-btn block w-full text-left px-3 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-900">Studio &amp; Queue</button>
+        <button type="button" data-nav="publisher" class="mobile-nav-btn block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">TikTok Publisher</button>
+        <button type="button" data-nav="accounts" class="mobile-nav-btn block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">Connected Accounts</button>
+        <button type="button" data-nav="terms" class="mobile-nav-btn block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">Terms of Service</button>
+        <button type="button" data-nav="privacy" class="mobile-nav-btn block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">Privacy Policy</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- VIEW 1: STUDIO & QUEUE -->
+    <section id="view-studio" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900">Content Queue &amp; Publishing Studio</h1>
+          <p class="text-sm text-slate-600 mt-1">Organize original video assets, review creator metadata, and publish directly to TikTok, YouTube Shorts, and Facebook Reels.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="openNewQueueModalBtn" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors">+ Add Video to Queue</button>
+          <button type="button" id="goToPublisherBtn" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors">Open TikTok Publisher</button>
+        </div>
+      </div>
+
+      <!-- KPI Summary -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="text-xs font-medium text-slate-500">Total Queue Items</div>
+          <div id="statTotal" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="text-xs font-medium text-slate-500">Pending Review</div>
+          <div id="statPending" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="text-xs font-medium text-slate-500">Published</div>
+          <div id="statPosted" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="text-xs font-medium text-slate-500">TikTok API Scope</div>
+          <div class="text-sm font-semibold text-slate-900 mt-2">video.publish · video.upload</div>
+        </div>
+      </div>
+
+      <!-- Queue Filter & Table -->
+      <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-filter="All" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">All</button>
+            <button type="button" data-filter="Pending" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Pending</button>
+            <button type="button" data-filter="Rendered" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Rendered</button>
+            <button type="button" data-filter="Posted" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Posted</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="platformFilter" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700">
+              <option value="All">All Platforms</option>
+              <option value="TikTok">TikTok</option>
+              <option value="YouTube">YouTube</option>
+              <option value="Facebook">Facebook</option>
+            </select>
+            <input id="queueSearch" type="text" placeholder="Search title or filename..." class="text-xs border border-slate-300 rounded-lg px-3 py-1.5 w-44 sm:w-56 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-semibold">
+              <tr>
+                <th class="px-4 py-3 text-left">Status</th>
+                <th class="px-4 py-3 text-left">Platform</th>
+                <th class="px-4 py-3 text-left">Video File</th>
+                <th class="px-4 py-3 text-left">Caption / Title</th>
+                <th class="px-4 py-3 text-left">Scheduled</th>
+                <th class="px-4 py-3 text-left">Publish ID</th>
+                <th class="px-4 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="queueTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TIKTOK PUBLISHER (UX GUIDELINES COMPLIANT) -->
+    <section id="view-publisher" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900">Publish Video to TikTok</h1>
+          <p class="text-sm text-slate-600 mt-1">Review creator permissions from <code class="text-xs bg-slate-200/70 px-1.5 py-0.5 rounded">/v2/post/publish/creator_info/query/</code>, configure privacy and disclosures, and confirm before posting.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="creatorPresetSelect" class="text-xs font-medium text-slate-600">Creator Account State:</label>
+          <select id="creatorPresetSelect" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 font-medium">
+            <option value="public">Public Creator (@green_craftwood)</option>
+            <option value="private">Private Creator (@studio_sandbox_private)</option>
+            <option value="restricted">Creator w/ Duet &amp; Stitch Disabled</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Creator Info Banner -->
+      <div id="creatorInfoCard" class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div id="creatorAvatar" class="w-12 h-12 rounded-full bg-gradient-to-br from-slate-900 to-teal-700 text-white flex items-center justify-center font-bold text-base shrink-0">GC</div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="creatorNickname" class="text-sm font-bold text-slate-900">Green CraftWood Studio</span>
+              <span id="creatorUsername" class="text-xs text-slate-500">@green_craftwood</span>
+              <span id="creatorAccountBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Public Account</span>
+            </div>
+            <div class="text-xs text-slate-500 mt-0.5">
+              Max video duration: <span id="creatorMaxDuration" class="font-semibold text-slate-700">600s</span> ·
+              TikTok OAuth: <span id="creatorAuthStatus" class="font-semibold text-emerald-700">Connected (user.info.basic, video.publish, video.upload)</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="refreshCreatorInfoBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Refresh Creator Info</button>
+          <button type="button" id="toggleConnectBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Disconnect</button>
+        </div>
+      </div>
+
+      <!-- Disconnected Guard -->
+      <div id="disconnectedNotice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-6 text-center space-y-3">
+        <h2 class="text-base font-bold text-amber-900">Connect your TikTok account to publish</h2>
+        <p class="text-sm text-amber-800 max-w-lg mx-auto">Sign in with TikTok Login Kit to load your creator profile, allowed privacy levels, and interaction settings before exporting a video.</p>
+        <button type="button" id="connectTikTokInlineBtn" class="px-5 py-2.5 rounded-lg text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">Continue with TikTok</button>
+      </div>
+
+      <!-- Main Composer Grid -->
+      <div id="composerGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Video Preview & Asset Selection -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900">Video Preview</h2>
+              <span id="videoDurationBadge" class="text-xs font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">Duration: 28s</span>
+            </div>
+
+            <!-- 9:16 Preview Stage -->
+            <div class="relative aspect-[9/16] max-h-[420px] mx-auto bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center border border-slate-800">
+              <video id="videoPreviewPlayer" class="hidden w-full h-full object-contain" controls playsinline></video>
+              <div id="videoPlaceholderStage" class="p-6 text-center space-y-3">
+                <div class="w-12 h-12 rounded-full bg-white/10 text-white flex items-center justify-center mx-auto">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div id="previewFileName" class="text-xs font-semibold text-white">craftwood_showcase_1080p.mp4</div>
+                <div id="previewFileMeta" class="text-[11px] text-slate-400">1080×1920 · 28s · 14.2 MB · Ready for review</div>
+                <p id="previewCaptionOverlay" class="text-xs text-slate-200 bg-black/50 rounded-lg p-2.5 text-left line-clamp-3">Handcrafted solid wood craftsmanship showcase — original studio video.</p>
+              </div>
+            </div>
+
+            <!-- Upload Local Video -->
+            <div class="space-y-2">
+              <label for="videoFileInput" class="block text-xs font-semibold text-slate-700">Select Local Video File (.mp4 / .mov)</label>
+              <input id="videoFileInput" type="file" accept="video/mp4,video/quicktime" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-800 hover:file:bg-slate-200" />
+              <div id="durationWarning" class="hidden text-xs text-red-600 font-medium bg-red-50 border border-red-200 rounded-lg p-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: TikTok Direct Post / Inbox Form -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-5">
+
+            <!-- Post Mode -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-2">Publishing Mode</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-300 cursor-pointer has-[:checked]:border-slate-900 has-[:checked]:bg-slate-50">
+                  <input type="radio" name="postMode" value="DIRECT_POST" checked class="mt-0.5 accent-slate-900" />
+                  <div>
+                    <div class="text-xs font-semibold text-slate-900">Direct Post (<code class="text-[11px]">video.publish</code>)</div>
+                    <div class="text-[11px] text-slate-500">Publish directly to TikTok profile via <code class="text-[10px]">/v2/post/publish/video/init/</code></div>
+                  </div>
+                </label>
+                <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-300 cursor-pointer has-[:checked]:border-slate-900 has-[:checked]:bg-slate-50">
+                  <input type="radio" name="postMode" value="INBOX_DRAFT" class="mt-0.5 accent-slate-900" />
+                  <div>
+                    <div class="text-xs font-semibold text-slate-900">Send to TikTok Inbox (<code class="text-[11px]">video.upload</code>)</div>
+                    <div class="text-[11px] text-slate-500">Upload as draft to creator Inbox to finalize inside TikTok app</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Editable Caption / Title -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="captionInput" class="text-xs font-semibold text-slate-700">Title / Caption</label>
+                <span id="captionCount" class="text-[11px] text-slate-500">0 / 2200</span>
+              </div>
+              <textarea id="captionInput" rows="3" maxlength="2200" placeholder="Write a caption for your TikTok video..." class="w-full text-sm border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-slate-900">Handcrafted solid wood craftsmanship showcase — original studio video. #craft #woodworking</textarea>
+            </div>
+
+            <!-- Direct Post Required Controls Wrapper -->
+            <div id="directPostControls" class="space-y-5">
+              <!-- Privacy Level (No Default Selected) -->
+              <div>
+                <label for="privacySelect" class="block text-xs font-semibold text-slate-700 mb-1.5">Who can view this video <span class="text-red-500">*</span></label>
+                <select id="privacySelect" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                  <option value="">-- Select privacy level --</option>
+                </select>
+                <p id="privacyHint" class="text-[11px] text-slate-500 mt-1">Options are dynamically loaded from the creator's TikTok account settings. No default is pre-selected.</p>
+              </div>
+
+              <!-- Interaction Toggles (All OFF by default) -->
+              <div class="space-y-2.5">
+                <div class="text-xs font-semibold text-slate-700">Allow users to</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <label id="commentWrap" class="flex items-center justify-between p-3 rounded-lg border border-slate-200 bg-slate-50/50 cursor-pointer">
+                    <span class="text-xs font-medium text-slate-800">Comment</span>
+                    <input id="allowComment" type="checkbox" class="w-4 h-4 accent-slate-900" />
+                  </label>
+                  <label id="duetWrap" class="flex items-center justify-between p-3 rounded-lg border border-slate-200 bg-slate-50/50 cursor-pointer">
+                    <span class="text-xs font-medium text-slate-800">Duet</span>
+                    <input id="allowDuet" type="checkbox" class="w-4 h-4 accent-slate-900" />
+                  </label>
+                  <label id="stitchWrap" class="flex items-center justify-between p-3 rounded-lg border border-slate-200 bg-slate-50/50 cursor-pointer">
+                    <span class="text-xs font-medium text-slate-800">Stitch</span>
+                    <input id="allowStitch" type="checkbox" class="w-4 h-4 accent-slate-900" />
+                  </label>
+                </div>
+                <p id="disabledInteractionNote" class="hidden text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5"></p>
+              </div>
+
+              <!-- Commercial Content Disclosure (OFF by default) -->
+              <div class="border border-slate-200 rounded-xl p-4 space-y-3 bg-slate-50/60">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <div class="text-xs font-bold text-slate-900">Disclose video content</div>
+                    <p class="text-[11px] text-slate-600 mt-0.5">Turn on to disclose that this video promotes goods or services in exchange for something of value.</p>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                    <input id="commercialToggle" type="checkbox" class="sr-only peer" />
+                    <div class="toggle-track w-10 h-6 bg-slate-300 rounded-full peer peer-checked:bg-slate-900 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-4"></div>
+                  </label>
+                </div>
+
+                <div id="commercialOptions" class="hidden pt-2 border-t border-slate-200 space-y-2.5">
+                  <label class="flex items-start gap-2.5 cursor-pointer">
+                    <input id="yourBrandCheck" type="checkbox" class="mt-0.5 w-4 h-4 accent-slate-900" />
+                    <div>
+                      <div class="text-xs font-semibold text-slate-900">Your brand</div>
+                      <div class="text-[11px] text-slate-600">You are promoting yourself or your own business. This content will be classified as Brand Organic.</div>
+                    </div>
+                  </label>
+                  <label id="brandedContentLabel" class="flex items-start gap-2.5 cursor-pointer">
+                    <input id="brandedContentCheck" type="checkbox" class="mt-0.5 w-4 h-4 accent-slate-900" />
+                    <div>
+                      <div class="text-xs font-semibold text-slate-900">Branded content</div>
+                      <div class="text-[11px] text-slate-600">You are promoting another brand or a third party. This content will be classified as Branded Content.</div>
+                    </div>
+                  </label>
+                  <div id="commercialPromptBox" class="hidden text-xs font-medium text-blue-900 bg-blue-50 border border-blue-200 rounded-lg p-2.5"></div>
+                  <div id="commercialErrorBox" class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Music Usage Confirmation & Processing Notice -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5 text-xs text-slate-700">
+              <p id="musicDeclarationText">
+                By posting, you agree to TikTok's
+                <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-slate-900">Music Usage Confirmation</a>.
+              </p>
+              <p class="text-[11px] text-slate-500">After publishing, it may take a few minutes for your video to finish processing and appear on your TikTok profile.</p>
+            </div>
+
+            <!-- Validation & Submit -->
+            <div id="publishValidationMsg" class="hidden text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5"></div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+              <div class="text-xs text-slate-500">Creator consent required before API submission</div>
+              <button type="button" id="publishSubmitBtn" class="px-5 py-2.5 rounded-lg text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed transition-colors">
+                Post to TikTok
+              </button>
+            </div>
+
+            <!-- Async Publish Status Tracker -->
+            <div id="publishStatusPanel" class="hidden border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900">Publishing Status</span>
+                <span id="publishStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">PROCESSING</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                <div id="publishProgressBar" class="bg-slate-900 h-2 rounded-full transition-all duration-300" style="width: 10%"></div>
+              </div>
+              <div id="publishStatusLog" class="text-xs font-mono text-slate-600 space-y-1"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CONNECTED ACCOUNTS & OAUTH CONFIG -->
+    <section id="view-accounts" class="hidden space-y-6">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Connected Accounts &amp; API Configuration</h1>
+        <p class="text-sm text-slate-600 mt-1">Manage OAuth 2.0 connections for TikTok Content Posting API, YouTube Data API v3, and Facebook Graph API.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-900">TikTok</span>
+            <span id="accTikTokBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Connected</span>
+          </div>
+          <p class="text-xs text-slate-600">Products: Login Kit, Content Posting API (Direct Post &amp; Inbox Upload).</p>
+          <div class="text-[11px] font-mono text-slate-500 bg-slate-50 p-2 rounded border border-slate-100">Scopes: user.info.basic, video.publish, video.upload</div>
+          <button type="button" id="launchTikTokOAuthBtn" class="w-full py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Authorize via TikTok Login Kit</button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-900">YouTube Shorts</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Connected</span>
+          </div>
+          <p class="text-xs text-slate-600">Resumable video upload and status polling via YouTube Data API v3.</p>
+          <div class="text-[11px] font-mono text-slate-500 bg-slate-50 p-2 rounded border border-slate-100">Channel: Green Carpenter</div>
+          <button type="button" data-nav="studio" class="nav-shortcut-btn w-full py-2 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50">View YouTube Queue</button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-900">Facebook Reels</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Connected</span>
+          </div>
+          <p class="text-xs text-slate-600">Resumable Reels upload and publish pipeline via Meta Graph API.</p>
+          <div class="text-[11px] font-mono text-slate-500 bg-slate-50 p-2 rounded border border-slate-100">Page: Green CraftWood</div>
+          <button type="button" data-nav="studio" class="nav-shortcut-btn w-full py-2 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50">View Facebook Queue</button>
+        </div>
+      </div>
+
+      <!-- TikTok OAuth Settings -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">TikTok OAuth 2.0 Client Settings</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Configure your TikTok Developer Client Key and registered Redirect URI to launch a live OAuth authorization flow.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="oauthClientKey" class="block text-xs font-semibold text-slate-700 mb-1">TikTok Client Key</label>
+            <input id="oauthClientKey" type="text" placeholder="Enter your TikTok Client Key (e.g. aw...)" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+          <div>
+            <label for="oauthRedirectUri" class="block text-xs font-semibold text-slate-700 mb-1">Registered Redirect URI</label>
+            <input id="oauthRedirectUri" type="url" value="https://fixit089-create.github.io/ai-secretary-v2-policy/" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="oauthUrlPreview" class="text-[11px] font-mono text-slate-500 truncate max-w-2xl"></div>
+          <button type="button" id="saveOAuthConfigBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Save OAuth Settings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: TERMS OF SERVICE -->
+    <section id="view-terms" class="hidden max-w-3xl mx-auto bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-5">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Terms of Service</h1>
+        <p class="text-xs text-slate-500 mt-1">Effective Date: December 2, 2026 · Service: AI Secretary v2</p>
+      </div>
+      <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+        <p><strong>1. Acceptance of Terms.</strong> By accessing or using AI Secretary v2 ("the Service"), you agree to be bound by these Terms of Service and all applicable platform policies, including the TikTok Terms of Service, TikTok Community Guidelines, and TikTok Music Usage Confirmation.</p>
+        <p><strong>2. Description of Service.</strong> AI Secretary v2 is a creator workflow and video publishing studio that helps authorized content creators organize video queues, review post settings, and publish original video content to connected social platforms (TikTok, YouTube, and Facebook) using official APIs.</p>
+        <p><strong>3. User Authorization &amp; Content Ownership.</strong> You retain full ownership of all videos, captions, and media uploaded through the Service. Before any video is published via TikTok Direct Post or Inbox Upload, you must explicitly authenticate via OAuth 2.0, review your creator privacy and interaction settings, and confirm the publish action.</p>
+        <p><strong>4. Prohibited Uses.</strong> You agree not to use the Service to publish spam, unauthorized copyrighted material, misleading commercial content without proper disclosure, or any content violating TikTok's Community Guidelines or Branded Content Policy.</p>
+        <p><strong>5. Account Disconnection &amp; Termination.</strong> You may disconnect your TikTok account or revoke OAuth access at any time through the Connected Accounts page or directly in your TikTok account settings.</p>
+        <p><strong>6. Contact.</strong> For questions or support regarding these Terms of Service, contact: <a href="mailto:fixit089@gmail.com" class="underline text-slate-900 font-medium">fixit089@gmail.com</a>.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 5: PRIVACY POLICY -->
+    <section id="view-privacy" class="hidden max-w-3xl mx-auto bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-5">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Privacy Policy</h1>
+        <p class="text-xs text-slate-500 mt-1">Effective Date: December 2, 2026 · Service: AI Secretary v2</p>
+      </div>
+      <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+        <p><strong>1. Information We Collect.</strong> When you authorize AI Secretary v2 via TikTok Login Kit and Content Posting API, we request only the minimum required scopes (<code class="text-xs bg-slate-100 px-1 rounded">user.info.basic</code>, <code class="text-xs bg-slate-100 px-1 rounded">video.publish</code>, and <code class="text-xs bg-slate-100 px-1 rounded">video.upload</code>). We access your basic creator profile (open ID, display nickname, avatar URL), account publishing capabilities from <code class="text-xs bg-slate-100 px-1 rounded">creator_info/query</code>, and publish status identifiers (<code class="text-xs bg-slate-100 px-1 rounded">publish_id</code>).</p>
+        <p><strong>2. How We Use Information.</strong> We use this information strictly to display your connected TikTok creator identity in the publishing interface, enforce your account's privacy/interaction rules, upload your chosen videos, and track publishing status.</p>
+        <p><strong>3. Data Storage &amp; Security.</strong> OAuth access tokens and refresh tokens are stored securely within the user's encrypted workflow environment and are never sold, rented, or shared with third-party advertisers. Video files are transmitted directly to TikTok's official upload servers over HTTPS.</p>
+        <p><strong>4. Data Retention &amp; Deletion.</strong> Publish logs (such as filename, timestamp, and <code class="text-xs bg-slate-100 px-1 rounded">publish_id</code>) are retained only for queue management. You may revoke access in TikTok settings or request deletion of all stored data at any time by emailing <a href="mailto:fixit089@gmail.com" class="underline text-slate-900 font-medium">fixit089@gmail.com</a>.</p>
+        <p><strong>5. Third-Party Services.</strong> Publishing features integrate with TikTok APIs, YouTube Data API v3, and Meta Graph API. Your use of those platforms is governed by their respective privacy policies.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add Queue Item Modal -->
+  <div id="newQueueModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900">Add Video to Publishing Queue</h2>
+        <button type="button" id="closeQueueModalBtn" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="newQueuePlatform" class="block text-xs font-semibold text-slate-700 mb-1">Platform</label>
+          <select id="newQueuePlatform" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white">
+            <option value="TikTok">TikTok</option>
+            <option value="YouTube">YouTube</option>
+            <option value="Facebook">Facebook</option>
+          </select>
+        </div>
+        <div>
+          <label for="newQueueFile" class="block text-xs font-semibold text-slate-700 mb-1">Video File Name</label>
+          <input id="newQueueFile" type="text" placeholder="e.g. studio_clip_01.mp4" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label for="newQueueCaption" class="block text-xs font-semibold text-slate-700 mb-1">Caption / Title</label>
+          <textarea id="newQueueCaption" rows="2" placeholder="Video caption..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2"></textarea>
+        </div>
+        <div>
+          <label for="newQueueSchedule" class="block text-xs font-semibold text-slate-700 mb-1">Scheduled DateTime</label>
+          <input id="newQueueSchedule" type="text" value="2026-12-03 19:00" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="cancelQueueModalBtn" class="px-4 py-2 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button type="button" id="saveQueueItemBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Add to Queue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Persistent Public Footer (ToS & Privacy directly visible without opening menus) -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div>&copy; 2026 AI Secretary v2 · Multi-Platform Creator Publishing Studio</div>
+      <div class="flex items-center gap-5">
+        <button type="button" data-nav="terms" class="footer-nav-btn text-slate-700 hover:text-slate-900 underline font-medium">Terms of Service</button>
+        <button type="button" data-nav="privacy" class="footer-nav-btn text-slate-700 hover:text-slate-900 underline font-medium">Privacy Policy</button>
+        <a href="mailto:fixit089@gmail.com" class="text-slate-700 hover:text-slate-900 underline font-medium">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const CREATOR_PRESETS = {
+        public: {
+          initials: 'GC',
+          creator_nickname: 'Green CraftWood Studio',
+          creator_username: '@green_craftwood',
+          account_type: 'Public Account',
+          privacy_level_options: ['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'SELF_ONLY'],
+          comment_disabled: false,
+          duet_disabled: false,
+          stitch_disabled: false,
+          max_video_post_duration_sec: 600
+        },
+        private: {
+          initials: 'SP',
+          creator_nickname: 'Studio Sandbox Private',
+          creator_username: '@studio_sandbox_private',
+          account_type: 'Private Account',
+          privacy_level_options: ['FOLLOWER_OF_CREATOR', 'MUTUAL_FOLLOW_FRIENDS', 'SELF_ONLY'],
+          comment_disabled: false,
+          duet_disabled: true,
+          stitch_disabled: true,
+          max_video_post_duration_sec: 300
+        },
+        restricted: {
+          initials: 'CR',
+          creator_nickname: 'Creator Restricted Demo',
+          creator_username: '@creator_restricted',
+          account_type: 'Public Account',
+          privacy_level_options: ['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'SELF_ONLY'],
+          comment_disabled: false,
+          duet_disabled: true,
+          stitch_disabled: true,
+          max_video_post_duration_sec: 180
+        }
+      };
+
+      const PRIVACY_LABELS = {
+        PUBLIC_TO_EVERYONE: 'Everyone (PUBLIC_TO_EVERYONE)',
+        MUTUAL_FOLLOW_FRIENDS: 'Friends (MUTUAL_FOLLOW_FRIENDS)',
+        FOLLOWER_OF_CREATOR: 'Followers (FOLLOWER_OF_CREATOR)',
+        SELF_ONLY: 'Only you (SELF_ONLY)'
+      };
+
+      const state = {
+        currentView: 'studio',
+        connected: true,
+        creatorKey: 'public',
+        statusFilter: 'All',
+        platformFilter: 'All',
+        searchQuery: '',
+        selectedVideo: {
+          name: 'craftwood_showcase_1080p.mp4',
+          sizeMB: 14.2,
+          durationSec: 28,
+          objectUrl: null
+        },
+        activeQueueId: null,
+        publishing: false,
+        oauth: {
+          clientKey: '',
+          redirectUri: 'https://fixit089-create.github.io/ai-secretary-v2-policy/'
+        },
+        queue: [
+          {
+            id: 'q-101',
+            status: 'Pending',
+            platform: 'TikTok',
+            file: 'craftwood_showcase_1080p.mp4',
+            caption: 'Handcrafted solid wood craftsmanship showcase — original studio video. #craft #woodworking',
+            scheduled: '2026-12-03 18:00',
+            publishId: '—'
+          },
+          {
+            id: 'q-102',
+            status: 'Rendered',
+            platform: 'TikTok',
+            file: 'daily_market_brief_1080p.mp4',
+            caption: 'Daily crypto & market summary produced in studio. Original narration and captions.',
+            scheduled: '2026-12-03 20:00',
+            publishId: '—'
+          },
+          {
+            id: 'q-103',
+            status: 'Posted',
+            platform: 'TikTok',
+            file: 'test_1080.mp4',
+            caption: 'Studio workflow verification clip (Inbox Upload mode).',
+            scheduled: '2026-12-01 19:00',
+            publishId: 'v_inbox_file~v2.7714337498176915457'
+          },
+          {
+            id: 'q-104',
+            status: 'Posted',
+            platform: 'YouTube',
+            file: 'craftwood_cage_13.mp4',
+            caption: 'Handcrafted 13-bar natural wood showcase — YouTube Shorts.',
+            scheduled: '2026-10-29 07:56',
+            publishId: '4PDrwb9LtNE'
+          },
+          {
+            id: 'q-105',
+            status: 'Posted',
+            platform: 'Facebook',
+            file: 'craftwood_cage_13.mp4',
+            caption: 'Handcrafted 13-bar natural wood showcase — Facebook Reels.',
+            scheduled: '2026-10-29 21:09',
+            publishId: '1151602154490068'
+          }
+        ]
+      };
+
+      // Load saved OAuth config safely
+      try {
+        const saved = localStorage.getItem('ai_sec_v2_oauth');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.clientKey) state.oauth.clientKey = parsed.clientKey;
+          if (parsed.redirectUri) state.oauth.redirectUri = parsed.redirectUri;
+        }
+      } catch (e) {}
+
+      function showToast(message, tone) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const color = tone === 'error'
+          ? 'bg-red-900 text-white'
+          : tone === 'success'
+            ? 'bg-emerald-900 text-white'
+            : 'bg-slate-900 text-white';
+        el.className = `${color} text-xs font-medium px-4 py-3 rounded-xl shadow-lg transition-opacity`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 300);
+        }, 3200);
+      }
+
+      function switchView(viewName) {
+        state.currentView = viewName;
+        ['studio', 'publisher', 'accounts', 'terms', 'privacy'].forEach((v) => {
+          const el = document.getElementById(`view-${v}`);
+          if (el) el.classList.toggle('hidden', v !== viewName);
+        });
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const active = btn.dataset.nav === viewName;
+          btn.classList.toggle('tab-active', active);
+          btn.classList.toggle('tab-inactive', !active);
+        });
+        document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+          const active = btn.dataset.nav === viewName;
+          btn.classList.toggle('bg-slate-100', active);
+          btn.classList.toggle('text-slate-900', active);
+          btn.classList.toggle('text-slate-600', !active);
+        });
+        document.getElementById('mobileMenu').classList.add('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderStats() {
+        document.getElementById('statTotal').textContent = state.queue.length;
+        document.getElementById('statPending').textContent = state.queue.filter(i => i.status === 'Pending' || i.status === 'Rendered').length;
+        document.getElementById('statPosted').textContent = state.queue.filter(i => i.status === 'Posted').length;
+      }
+
+      function renderQueue() {
+        renderStats();
+        const tbody = document.getElementById('queueTableBody');
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = state.queue.filter(item => {
+          if (state.statusFilter !== 'All' && item.status !== state.statusFilter) return false;
+          if (state.platformFilter !== 'All' && item.platform !== state.platformFilter) return false;
+          if (q && !item.file.toLowerCase().includes(q) && !item.caption.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-xs text-slate-500">No queue items match the current filter.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(item => {
+          const statusStyle = item.status === 'Posted'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : item.status === 'Rendered'
+              ? 'bg-blue-50 text-blue-700 border-blue-200'
+              : 'bg-amber-50 text-amber-700 border-amber-200';
+          const actionBtn = item.platform === 'TikTok'
+            ? `<button type="button" data-load-id="${item.id}" class="load-publisher-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Open in Publisher</button>`
+            : `<span class="text-xs text-slate-400">Managed</span>`;
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="px-4 py-3 whitespace-nowrap"><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${statusStyle}">${item.status}</span></td>
+              <td class="px-4 py-3 whitespace-nowrap font-medium text-slate-800">${item.platform}</td>
+              <td class="px-4 py-3 whitespace-nowrap font-mono text-xs text-slate-700">${item.file}</td>
+              <td class="px-4 py-3 text-xs text-slate-600 max-w-xs truncate">${item.caption}</td>
+              <td class="px-4 py-3 whitespace-nowrap text-xs text-slate-500">${item.scheduled}</td>
+              <td class="px-4 py-3 whitespace-nowrap font-mono text-[11px] text-slate-500 max-w-[150px] truncate">${item.publishId}</td>
+              <td class="px-4 py-3 whitespace-nowrap text-right">${actionBtn}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderCreatorInfo() {
+        const c = CREATOR_PRESETS[state.creatorKey];
+        document.getElementById('creatorAvatar').textContent = c.initials;
+        document.getElementById('creatorNickname').textContent = c.creator_nickname;
+        document.getElementById('creatorUsername').textContent = c.creator_username;
+        document.getElementById('creatorAccountBadge').textContent = c.account_type;
+        document.getElementById('creatorMaxDuration').textContent = `${c.max_video_post_duration_sec}s`;
+
+        // Header & Accounts badges
+        document.getElementById('headerAuthDot').className = state.connected ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400';
+        document.getElementById('headerAuthLabel').textContent = state.connected ? c.creator_username : 'Connect TikTok';
+        document.getElementById('toggleConnectBtn').textContent = state.connected ? 'Disconnect' : 'Connect TikTok';
+        document.getElementById('creatorAuthStatus').textContent = state.connected ? 'Connected (user.info.basic, video.publish, video.upload)' : 'Disconnected';
+        document.getElementById('creatorAuthStatus').className = state.connected ? 'font-semibold text-emerald-700' : 'font-semibold text-amber-700';
+        document.getElementById('accTikTokBadge').textContent = state.connected ? 'Connected' : 'Disconnected';
+
+        document.getElementById('disconnectedNotice').classList.toggle('hidden', state.connected);
+        document.getElementById('composerGrid').classList.toggle('hidden', !state.connected);
+
+        // Rebuild Privacy Dropdown (strictly NO default selected)
+        const privacySelect = document.getElementById('privacySelect');
+        const currentVal = privacySelect.value;
+        privacySelect.innerHTML = '<option value="">-- Select privacy level --</option>' +
+          c.privacy_level_options.map(opt => `<option value="${opt}">${PRIVACY_LABELS[opt] || opt}</option>`).join('');
+        if (c.privacy_level_options.includes(currentVal)) {
+          privacySelect.value = currentVal;
+        } else {
+          privacySelect.value = '';
+        }
+
+        // Interaction toggles (always reset disabled states according to creator_info)
+        const controls = [
+          { id: 'allowComment', wrap: 'commentWrap', disabled: c.comment_disabled, label: 'Comment' },
+          { id: 'allowDuet', wrap: 'duetWrap', disabled: c.duet_disabled, label: 'Duet' },
+          { id: 'allowStitch', wrap: 'stitchWrap', disabled: c.stitch_disabled, label: 'Stitch' }
+        ];
+        const disabledNames = [];
+        controls.forEach(ctrl => {
+          const input = document.getElementById(ctrl.id);
+          const wrap = document.getElementById(ctrl.wrap);
+          input.disabled = ctrl.disabled;
+          if (ctrl.disabled) {
+            input.checked = false;
+            wrap.classList.add('opacity-50', 'cursor-not-allowed', 'bg-slate-100');
+            wrap.classList.remove('cursor-pointer');
+            disabledNames.push(ctrl.label);
+          } else {
+            wrap.classList.remove('opacity-50', 'cursor-not-allowed', 'bg-slate-100');
+            wrap.classList.add('cursor-pointer');
+          }
+        });
+
+        const noteEl = document.getElementById('disabledInteractionNote');
+        if (disabledNames.length) {
+          noteEl.textContent = `${disabledNames.join(', ')} disabled by creator's TikTok account privacy settings (creator_info/query).`;
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.classList.add('hidden');
+        }
+
+        validatePublisherForm();
+      }
+
+      function getSelectedPostMode() {
+        const checked = document.querySelector('input[name="postMode"]:checked');
+        return checked ? checked.value : 'DIRECT_POST';
+      }
+
+      function validatePublisherForm() {
+        const c = CREATOR_PRESETS[state.creatorKey];
+        const mode = getSelectedPostMode();
+        const directWrap = document.getElementById('directPostControls');
+        directWrap.classList.toggle('hidden', mode !== 'DIRECT_POST');
+
+        const caption = document.getElementById('captionInput').value;
+        document.getElementById('captionCount').textContent = `${caption.length} / 2200`;
+        document.getElementById('previewCaptionOverlay').textContent = caption || 'No caption entered.';
+
+        // Duration check
+        const durWarn = document.getElementById('durationWarning');
+        let durationInvalid = false;
+        if (state.selectedVideo.durationSec > c.max_video_post_duration_sec) {
+          durationInvalid = true;
+          durWarn.textContent = `Video duration (${state.selectedVideo.durationSec}s) exceeds this creator's maximum allowed duration (${c.max_video_post_duration_sec}s).`;
+          durWarn.classList.remove('hidden');
+        } else {
+          durWarn.classList.add('hidden');
+        }
+
+        // Commercial disclosure logic
+        const commercialOn = document.getElementById('commercialToggle').checked;
+        document.getElementById('commercialOptions').classList.toggle('hidden', !commercialOn);
+        const yourBrand = document.getElementById('yourBrandCheck').checked;
+        const brandedContent = document.getElementById('brandedContentCheck').checked;
+        const privacyVal = document.getElementById('privacySelect').value;
+
+        const promptBox = document.getElementById('commercialPromptBox');
+        const errBox = document.getElementById('commercialErrorBox');
+        promptBox.classList.add('hidden');
+        errBox.classList.add('hidden');
+
+        // Update Music / Branded Content declaration
+        const musicEl = document.getElementById('musicDeclarationText');
+        if (mode === 'DIRECT_POST' && commercialOn && brandedContent) {
+          musicEl.innerHTML = 'By posting, you agree to TikTok\'s <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-slate-900">Branded Content Policy</a> and <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-slate-900">Music Usage Confirmation</a>.';
+        } else {
+          musicEl.innerHTML = 'By posting, you agree to TikTok\'s <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-slate-900">Music Usage Confirmation</a>.';
+        }
+
+        let blockReason = '';
+        if (!state.connected) {
+          blockReason = 'Connect your TikTok account before posting.';
+        } else if (durationInvalid) {
+          blockReason = 'Video duration exceeds creator maximum limit.';
+        } else if (mode === 'DIRECT_POST') {
+          if (!privacyVal) {
+            blockReason = 'Please select a privacy level ("Who can view this video") before posting.';
+          }
+          if (commercialOn) {
+            if (!yourBrand && !brandedContent) {
+              errBox.textContent = 'You need to indicate if your content promotes yourself, a third party, or both.';
+              errBox.classList.remove('hidden');
+              if (!blockReason) blockReason = 'Select at least one Commercial Content Disclosure option.';
+            } else {
+              if (brandedContent) {
+                promptBox.textContent = 'Your photo/video will be labeled as "Paid partnership".';
+                promptBox.classList.remove('hidden');
+              } else if (yourBrand) {
+                promptBox.textContent = 'Your photo/video will be labeled as "Promotional content".';
+                promptBox.classList.remove('hidden');
+              }
+              if (brandedContent && privacyVal === 'SELF_ONLY') {
+                errBox.textContent = 'Branded content visibility cannot be set to private (SELF_ONLY). Please choose a public or friends privacy option.';
+                errBox.classList.remove('hidden');
+                blockReason = 'Branded content cannot be published with SELF_ONLY visibility.';
+              }
+            }
+          }
+        }
+
+        const valBox = document.getElementById('publishValidationMsg');
+        const submitBtn = document.getElementById('publishSubmitBtn');
+        if (blockReason && !state.publishing) {
+          valBox.textContent = blockReason;
+          valBox.classList.remove('hidden');
+          submitBtn.disabled = true;
+        } else {
+          valBox.classList.add('hidden');
+          submitBtn.disabled = state.publishing;
+        }
+
+        submitBtn.textContent = mode === 'DIRECT_POST' ? 'Post to TikTok' : 'Send to TikTok Inbox';
+      }
+
+      function runPublishFlow() {
+        if (state.publishing) return;
+        state.publishing = true;
+        validatePublisherForm();
+
+        const mode = getSelectedPostMode();
+        const panel = document.getElementById('publishStatusPanel');
+        const badge = document.getElementById('publishStatusBadge');
+        const bar = document.getElementById('publishProgressBar');
+        const log = document.getElementById('publishStatusLog');
+
+        panel.classList.remove('hidden');
+        badge.textContent = 'PROCESSING';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800';
+        bar.style.width = '15%';
+        log.innerHTML = '<div>[1/4] POST /v2/post/publish/creator_info/query/ → 200 OK</div>';
+
+        const endpoint = mode === 'DIRECT_POST'
+          ? '/v2/post/publish/video/init/'
+          : '/v2/post/publish/inbox/video/init/';
+        const finalStatus = mode === 'DIRECT_POST' ? 'PUBLISH_COMPLETE' : 'SEND_TO_USER_INBOX';
+        const publishId = (mode === 'DIRECT_POST' ? 'v_pub_file~v2.' : 'v_inbox_file~v2.') + Date.now();
+
+        setTimeout(() => {
+          bar.style.width = '45%';
+          log.innerHTML += `<div>[2/4] POST ${endpoint} → publish_id: ${publishId}</div>`;
+        }, 600);
+
+        setTimeout(() => {
+          bar.style.width = '75%';
+          log.innerHTML += `<div>[3/4] PUT video chunks (${state.selectedVideo.sizeMB} MB) → 201 Created</div>`;
+        }, 1250);
+
+        setTimeout(() => {
+          bar.style.width = '100%';
+          log.innerHTML += `<div>[4/4] POST /v2/post/publish/status/fetch/ → ${finalStatus}</div>`;
+          badge.textContent = finalStatus;
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          state.publishing = false;
+
+          // Update or prepend queue record
+          const caption = document.getElementById('captionInput').value.trim();
+          const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+          if (state.activeQueueId) {
+            const found = state.queue.find(q => q.id === state.activeQueueId);
+            if (found) {
+              found.status = 'Posted';
+              found.publishId = publishId;
+              found.caption = caption || found.caption;
+            }
+          } else {
+            state.queue.unshift({
+              id: 'q-' + Date.now(),
+              status: 'Posted',
+              platform: 'TikTok',
+              file: state.selectedVideo.name,
+              caption: caption || state.selectedVideo.name,
+              scheduled: nowStr,
+              publishId: publishId
+            });
+          }
+          renderQueue();
+          validatePublisherForm();
+          showToast(`TikTok publish completed (${finalStatus})`, 'success');
+        }, 1900);
+      }
+
+      function renderOAuthPreview() {
+        document.getElementById('oauthClientKey').value = state.oauth.clientKey;
+        document.getElementById('oauthRedirectUri').value = state.oauth.redirectUri;
+        const key = state.oauth.clientKey || 'YOUR_CLIENT_KEY';
+        const redir = encodeURIComponent(state.oauth.redirectUri || 'https://fixit089-create.github.io/ai-secretary-v2-policy/');
+        const url = `https://www.tiktok.com/v2/auth/authorize/?client_key=${key}&scope=user.info.basic,video.publish,video.upload&response_type=code&redirect_uri=${redir}&state=ai_sec_v2`;
+        document.getElementById('oauthUrlPreview').textContent = url;
+      }
+
+      // Navigation listeners
+      document.querySelectorAll('.nav-btn, .mobile-nav-btn, .footer-nav-btn, .nav-shortcut-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.nav));
+      });
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('mobileMenu').classList.toggle('hidden');
+      });
+      document.getElementById('goToPublisherBtn').addEventListener('click', () => switchView('publisher'));
+      document.getElementById('headerAuthBtn').addEventListener('click', () => switchView('publisher'));
+
+      // Queue filter listeners
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statusFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            const active = b.dataset.filter === state.statusFilter;
+            b.classList.toggle('bg-slate-900', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('bg-slate-100', !active);
+            b.classList.toggle('text-slate-700', !active);
+          });
+          renderQueue();
+        });
+      });
+      document.getElementById('platformFilter').addEventListener('change', (e) => {
+        state.platformFilter = e.target.value;
+        renderQueue();
+      });
+      document.getElementById('queueSearch').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderQueue();
+      });
+
+      // Delegated "Open in Publisher" button in queue table
+      document.getElementById('queueTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('.load-publisher-btn');
+        if (!btn) return;
+        const item = state.queue.find(q => q.id === btn.dataset.loadId);
+        if (!item) return;
+        state.activeQueueId = item.id;
+        state.selectedVideo.name = item.file;
+        document.getElementById('previewFileName').textContent = item.file;
+        document.getElementById('captionInput').value = item.caption;
+        document.getElementById('publishStatusPanel').classList.add('hidden');
+        switchView('publisher');
+        validatePublisherForm();
+        showToast(`Loaded "${item.file}" into TikTok Publisher`, 'info');
+      });
+
+      // Add Queue Item Modal
+      const modal = document.getElementById('newQueueModal');
+      document.getElementById('openNewQueueModalBtn').addEventListener('click', () => modal.classList.remove('hidden'));
+      document.getElementById('closeQueueModalBtn').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('cancelQueueModalBtn').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('saveQueueItemBtn').addEventListener('click', () => {
+        const platform = document.getElementById('newQueuePlatform').value;
+        const file = document.getElementById('newQueueFile').value.trim();
+        const caption = document.getElementById('newQueueCaption').value.trim();
+        const scheduled = document.getElementById('newQueueSchedule').value.trim() || '2026-12-03 19:00';
+        if (!file) {
+          showToast('Please enter a video file name.', 'error');
+          return;
+        }
+        state.queue.unshift({
+          id: 'q-' + Date.now(),
+          status: 'Pending',
+          platform,
+          file,
+          caption: caption || file,
+          scheduled,
+          publishId: '—'
+        });
+        document.getElementById('newQueueFile').value = '';
+        document.getElementById('newQueueCaption').value = '';
+        modal.classList.add('hidden');
+        renderQueue();
+        showToast(`Added "${file}" to ${platform} queue`, 'success');
+      });
+
+      // Publisher Controls
+      document.getElementById('creatorPresetSelect').addEventListener('change', (e) => {
+        state.creatorKey = e.target.value;
+        renderCreatorInfo();
+        showToast('Updated creator_info/query state', 'info');
+      });
+      document.getElementById('refreshCreatorInfoBtn').addEventListener('click', () => {
+        renderCreatorInfo();
+        showToast('Refreshed creator info from TikTok API', 'success');
+      });
+      document.getElementById('toggleConnectBtn').addEventListener('click', () => {
+        state.connected = !state.connected;
+        renderCreatorInfo();
+      });
+      document.getElementById('connectTikTokInlineBtn').addEventListener('click', () => {
+        state.connected = true;
+        renderCreatorInfo();
+        showToast('Connected TikTok creator session', 'success');
+      });
+
+      document.querySelectorAll('input[name="postMode"]').forEach(r => r.addEventListener('change', validatePublisherForm));
+      ['captionInput', 'privacySelect', 'allowComment', 'allowDuet', 'allowStitch', 'commercialToggle', 'yourBrandCheck', 'brandedContentCheck'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', validatePublisherForm);
+        el.addEventListener('change', validatePublisherForm);
+      });
+
+      document.getElementById('videoFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (state.selectedVideo.objectUrl) URL.revokeObjectURL(state.selectedVideo.objectUrl);
+        const url = URL.createObjectURL(file);
+        const player = document.getElementById('videoPreviewPlayer');
+        player.src = url;
+        player.classList.remove('hidden');
+        document.getElementById('videoPlaceholderStage').classList.add('hidden');
+
+        state.selectedVideo.name = file.name;
+        state.selectedVideo.sizeMB = +(file.size / (1024 * 1024)).toFixed(2);
+        state.selectedVideo.objectUrl = url;
+        document.getElementById('previewFileName').textContent = file.name;
+
+        player.onloadedmetadata = () => {
+          const secs = Math.round(player.duration || 0);
+          state.selectedVideo.durationSec = secs;
+          document.getElementById('videoDurationBadge').textContent = `Duration: ${secs}s`;
+          validatePublisherForm();
+        };
+      });
+
+      document.getElementById('publishSubmitBtn').addEventListener('click', runPublishFlow);
+
+      // OAuth Settings
+      document.getElementById('saveOAuthConfigBtn').addEventListener('click', () => {
+        state.oauth.clientKey = document.getElementById('oauthClientKey').value.trim();
+        state.oauth.redirectUri = document.getElementById('oauthRedirectUri').value.trim();
+        try {
+          localStorage.setItem('ai_sec_v2_oauth', JSON.stringify(state.oauth));
+        } catch (e) {}
+        renderOAuthPreview();
+        showToast('OAuth settings saved', 'success');
+      });
+
+      document.getElementById('launchTikTokOAuthBtn').addEventListener('click', () => {
+        if (!state.oauth.clientKey) {
+          showToast('Enter your TikTok Client Key below to launch live OAuth, or use the Publisher tab directly.', 'info');
+          document.getElementById('oauthClientKey').focus();
+          return;
+        }
+        const url = document.getElementById('oauthUrlPreview').textContent;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+
+      // Hash routing support for GitHub Pages deep links
+      function handleHash() {
+        const h = (window.location.hash || '').replace('#', '');
+        if (['studio', 'publisher', 'accounts', 'terms', 'privacy'].includes(h)) {
+          switchView(h);
+        }
+      }
+      window.addEventListener('hashchange', handleHash);
+
+      // Init
+      renderQueue();
+      renderCreatorInfo();
+      renderOAuthPreview();
+      handleHash();
+    })();
+  </script>
+</body>
+</html>
